@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ОИБАС Курсы</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --max-width: 1280px;
+            --primary-color: #e3ef26;
+            --text-color: #e2fbce;
+            --primary-color-for-button: #076653;
+            --white: #ffffff;
+            font-family: "Montserrat", sans-serif;
+        }
+        * {
+            font-family: "Montserrat", sans-serif;
+        }
+        .bg-primary { background-color: #06231d; }
+        .bg-card { background-color: #ffffff; }
+        .text-primary { color: #e2fbce; }
+        .text-secondary { color: #076653; }
+        .bg-accent { background-color: #e3ef26; }
+        .hover\:shadow-xl:hover { box-shadow: 0 10px 15px -3px rgba(7, 102, 83, 0.3); }
+        nav {
+            max-width: var(--max-width);
+            margin: auto;
+            padding: 1rem;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #06231d;
+        }
+        .nav__logo a {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .nav__links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .link a {
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .link a:hover {
+            color: var(--primary-color);
+        }
+        .link .nav__btn {
+            padding: 0.5rem 2rem;
+            color: var(--white) !important;
+            background-color: var(--primary-color-for-button);
+            border-radius: 5px;
+        }
+        .course-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .course-card h3 {
+            color: #076653;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .course-card p {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .course-card a {
+            background-color: #076653;
+            color: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        .course-card a:hover {
+            background-color: #054d3d;
+        }
+    </style>
+</head>
+<body class="bg-primary">
+    <nav>
+        <div class="nav__logo"><a href="{{ url_for('courses') }}">Образовательные курсы</a></div>
+        <ul class="nav__links">
+            <li class="link"><a href="{{ url_for('oibas_courses') }}">ОИБАС</a></li>
+            <li class="link"><a href="#">ИСИП</a></li>
+            <li class="link"><a href="#">ТЕСТЫ</a></li>
+            <li class="link"><a href="#">ОЦЕНКИ</a></li>
+            <li class="link"><a href="#">FAQ</a></li>
+            <li class="link"><a href="{{ url_for('logout') }}" class="nav__btn">ВЫХОД</a></li>
+        </ul>
+    </nav>
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-primary mb-4">ОИБАС Курсы</h1>
+            <p class="text-lg text-primary">Выберите курс</p>
+        </header>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="course-card">
+                <h3>Информатика</h3>
+                <p>Описание курса будет здесь...</p>
+                <a href="{{ url_for('course_topics', course_name='Информатика') }}">Подробнее</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

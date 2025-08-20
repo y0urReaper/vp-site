@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конструктор тем: Информатика</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --max-width: 1280px;
+            --primary-color: #e3ef26;
+            --text-color: #e2fbce;
+            --primary-color-for-button: #076653;
+            --white: #ffffff;
+            font-family: "Montserrat", sans-serif;
+        }
+        * {
+            font-family: "Montserrat", sans-serif;
+        }
+        .bg-primary { background-color: #06231d; }
+        .bg-card { background-color: #ffffff; }
+        .text-primary { color: #e2fbce; }
+        .text-secondary { color: #076653; }
+        .bg-accent { background-color: #e3ef26; }
+        .hover\:shadow-xl:hover { box-shadow: 0 10px 15px -3px rgba(7, 102, 83, 0.3); }
+        nav {
+            max-width: var(--max-width);
+            margin: auto;
+            padding: 1rem;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #06231d;
+        }
+        .nav__logo a {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .nav__links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .link a {
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .link a:hover {
+            color: var(--primary-color);
+        }
+        .link .nav__btn {
+            padding: 0.5rem 2rem;
+            color: var(--white) !important;
+            background-color: var(--primary-color-for-button);
+            border-radius: 5px;
+        }
+        .preview img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+    <script>
+        async function submitTopic(event) {
+            event.preventDefault();
+            const id = document.getElementById('topic-id') ? document.getElementById('topic-id').value : null;
+            const title = document.getElementById('topic-title').value;
+            const description = document.getElementById('topic-description').value;
+            const content = document.getElementById('topic-content').value;
+            const topic = { id: id ? parseInt(id) : null, title, description, content };
+
+            try {
+                const response = await fetch('{{ url_for("topics") }}', {
+                    method: id ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(topic)
+                });
+                const result = await response.json();
+                console.log('Ответ сервера:', result); // Отладка
+                if (response.ok) {
+                    alert('Тема успешно сохранена!');
+                    document.getElementById('topic-form').reset();
+                    document.getElementById('topic-id').value = '';
+                    document.getElementById('preview').innerHTML = '';
+                    window.location.href = '{{ url_for("course_topics", course_name="Информатика") }}';
+                } else {
+                    alert('Ошибка при сохранении темы: ' + (result.error || 'Неизвестная ошибка'));
+                }
+            } catch (error) {
+                console.error('Ошибка при отправке запроса:', error);
+                alert('Ошибка при сохранении темы. Проверьте консоль для деталей.');
+            }
+        }
+
+        async function loadTopic(id) {
+            if (!id) return;
+            try {
+                const response = await fetch(`{{ url_for("topics") }}/${id}`);
+                if (!response.ok) throw new Error('Ошибка загрузки темы');
+                const topic = await response.json();
+                document.getElementById('topic-id').value = topic.id || '';
+                document.getElementById('topic-title').value = topic.title || '';
+                document.getElementById('topic-description').value = topic.description || '';
+                document.getElementById('topic-content').value = topic.content || '';
+                updatePreview();
+            } catch (error) {
+                console.error('Ошибка при загрузке темы:', error);
+            }
+        }
+
+        function updatePreview() {
+            const content = document.getElementById('topic-content').value || '';
+            try {
+                document.getElementById('preview').innerHTML = marked.parse(content);
+            } catch (e) {
+                document.getElementById('preview').innerHTML = '<p>Ошибка при рендеринге предпросмотра.</p>';
+                console.error('Ошибка в Markdown:', e);
+            }
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Image = e.target.result;
+                    const markdownImage = `![Image](${base64Image})`;
+                    const textarea = document.getElementById('topic-content');
+                    textarea.value += `\n${markdownImage}\n`;
+                    updatePreview();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        window.onload = () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const topicId = urlParams.get('id');
+            if (topicId) loadTopic(topicId);
+            document.getElementById('topic-content').addEventListener('input', updatePreview);
+            updatePreview();
+        };
+    </script>
+</head>
+<body class="bg-primary">
+    <nav>
+        <div class="nav__logo"><a href="{{ url_for('courses') }}">Образовательные курсы</a></div>
+        <ul class="nav__links">
+            <li class="link"><a href="{{ url_for('oibas_courses') }}">ОИБАС</a></li>
+            <li class="link"><a href="#">ИСИП</a></li>
+            <li class="link"><a href="#">ТЕСТЫ</a></li>
+            <li class="link"><a href="#">ОЦЕНКИ</a></li>
+            <li class="link"><a href="#">FAQ</a></li>
+            <li class="link"><a href="{{ url_for('logout') }}" class="nav__btn">ВЫХОД</a></li>
+        </ul>
+    </nav>
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-primary mb-4">Конструктор тем: Информатика</h1>
+            <p class="text-lg text-primary">Создавайте или редактируйте темы с полным содержимым!</p>
+        </header>
+        <div class="max-w-4xl mx-auto bg-card rounded-lg shadow-lg p-6">
+            <form id="topic-form" onsubmit="submitTopic(event)">
+                <input type="hidden" id="topic-id" name="id">
+                <div class="mb-4">
+                    <label for="topic-title" class="block text-secondary font-semibold mb-2">Название темы</label>
+                    <input type="text" id="topic-title" name="title" class="w-full p-2 border border-gray-300 rounded" required>
+                </div>
+                <div class="mb-4">
+                    <label for="topic-description" class="block text-secondary font-semibold mb-2">Описание темы</label>
+                    <textarea id="topic-description" name="description" class="w-full p-2 border border-gray-300 rounded" rows="5" required></textarea>
+                </div>
+                <div class="mb-4">
+                    <label for="topic-content" class="block text-secondary font-semibold mb-2">Содержимое темы (Markdown)</label>
+                    <textarea id="topic-content" name="content" class="w-full p-2 border border-gray-300 rounded" rows="10"></textarea>
+                    <p class="text-sm text-secondary mt-2">Используйте Markdown для форматирования.</p>
+                    <input type="file" id="image-upload" accept="image/*" class="mt-2" onchange="handleImageUpload(event)">
+                </div>
+                <div class="mb-4">
+                    <h3 class="text-lg font-semibold text-secondary mb-2">Предпросмотр</h3>
+                    <div id="preview" class="preview p-4 border border-gray-300 rounded"></div>
+                </div>
+                <button type="submit" class="bg-accent text-secondary font-medium px-6 py-2 rounded hover:shadow-xl transition-shadow">Сохранить тему</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

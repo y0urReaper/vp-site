@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ topic.title }} - {{ course }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --max-width: 1280px;
+            --primary-color: #e3ef26;
+            --text-color: #e2fbce;
+            --primary-color-for-button: #076653;
+            --white: #ffffff;
+            font-family: "Montserrat", sans-serif;
+        }
+        * {
+            font-family: "Montserrat", sans-serif;
+        }
+        .bg-primary { background-color: #06231d; }
+        .bg-card { background-color: #ffffff; }
+        .text-primary { color: #e2fbce; }
+        .text-secondary { color: #076653; }
+        .bg-accent { background-color: #e3ef26; }
+        .hover\:shadow-xl:hover { box-shadow: 0 10px 15px -3px rgba(7, 102, 83, 0.3); }
+        nav {
+            max-width: var(--max-width);
+            margin: auto;
+            padding: 1rem;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #06231d;
+        }
+        .nav__logo a {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .nav__links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .link a {
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .link a:hover {
+            color: var(--primary-color);
+        }
+        .link .nav__btn {
+            padding: 0.5rem 2rem;
+            color: var(--white) !important;
+            background-color: var(--primary-color-for-button);
+            border-radius: 5px;
+        }
+        .topic-content {
+            padding: 1.5rem;
+        }
+        .topic-content p {
+            width: 100%;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+        .nav-button {
+            background-color: #076653;
+            color: #ffffff;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 0 0.5rem; /* Отступы между кнопками и блоком */
+        }
+        .nav-button:hover {
+            background-color: #054d3d;
+        }
+        .topic-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1rem 0;
+        }
+        .disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .disabled:hover {
+            background-color: #ccc;
+        }
+        .delete-button {
+            background-color: #ff4444;
+            color: #ffffff;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 1rem;
+        }
+        .delete-button:hover {
+            background-color: #cc0000;
+        }
+    </style>
+</head>
+<body class="bg-primary">
+    <nav>
+        <div class="nav__logo"><a href="{{ url_for('courses') }}">Образовательные курсы</a></div>
+        <ul class="nav__links">
+            <li class="link"><a href="{{ url_for('oibas_courses') }}">ОИБАС</a></li>
+            <li class="link"><a href="#">ИСИП</a></li>
+            <li class="link"><a href="#">ТЕСТЫ</a></li>
+            <li class="link"><a href="#">ОЦЕНКИ</a></li>
+            <li class="link"><a href="#">FAQ</a></li>
+            <li class="link"><a href="{{ url_for('logout') }}" class="nav__btn">ВЫХОД</a></li>
+        </ul>
+    </nav>
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-primary mb-4">{{ topic.title }}</h1>
+            <p class="text-lg text-primary">Курс: {{ course }}</p>
+        </header>
+        <div class="flex items-center">
+            {% if prev_url %}
+                <a href="{{ prev_url }}" class="nav-button" title="Предыдущая тема">&larr;</a>
+            {% else %}
+                <span class="nav-button disabled" title="Нет предыдущей темы">&larr;</span>
+            {% endif %}
+            <div class="max-w-4xl mx-auto bg-card rounded-lg shadow-lg flex-1">
+                <div class="p-6">
+                    <p class="text-secondary mb-4">{{ topic.description }}</p>
+                    <div class="topic-content">
+                        <p>{{ topic.content }}</p>
+                    </div>
+                </div>
+                <div class="px-6 pb-6 text-center">
+                    <a href="{{ url_for('course_topics', course_name=course) }}" class="inline-block bg-accent text-secondary font-medium px-6 py-2 rounded hover:shadow-xl transition-shadow">Вернуться к темам</a>
+                    {% if session.get('username') == 'admin' %}
+                        <form action="{{ url_for('delete_topic_route', topic_id=topic.id) }}" method="post" style="display:inline;">
+                            <button type="submit" class="delete-button" onclick="return confirm('Вы уверены, что хотите удалить эту тему?');">Удалить тему</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% if next_url %}
+                <a href="{{ next_url }}" class="nav-button" title="Следующая тема">&rarr;</a>
+            {% else %}
+                <span class="nav-button disabled" title="Нет следующей темы">&rarr;</span>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

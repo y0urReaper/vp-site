@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ course }} - Темы</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --max-width: 1280px;
+            --primary-color: #e3ef26;
+            --text-color: #e2fbce;
+            --primary-color-for-button: #076653;
+            --white: #ffffff;
+            font-family: "Montserrat", sans-serif;
+        }
+        * {
+            font-family: "Montserrat", sans-serif;
+        }
+        .bg-primary { background-color: #06231d; }
+        .bg-card { background-color: #ffffff; }
+        .text-primary { color: #e2fbce; }
+        .text-secondary { color: #076653; }
+        .bg-accent { background-color: #e3ef26; }
+        .hover\:shadow-xl:hover { box-shadow: 0 10px 15px -3px rgba(7, 102, 83, 0.3); }
+        nav {
+            max-width: var(--max-width);
+            margin: auto;
+            padding: 1rem;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #06231d;
+        }
+        .nav__logo a {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .nav__links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .link a {
+            padding: 0.5rem 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .link a:hover {
+            color: var(--primary-color);
+        }
+        .link .nav__btn {
+            padding: 0.5rem 2rem;
+            color: var(--white) !important;
+            background-color: var(--primary-color-for-button);
+            border-radius: 5px;
+        }
+        .topic-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .topic-card h3 {
+            color: #076653;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .topic-card p {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .topic-card a {
+            background-color: #076653;
+            color: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        .topic-card a:hover {
+            background-color: #054d3d;
+        }
+        .create-topic-btn {
+            background-color: #e3ef26;
+            color: #076653;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        .create-topic-btn:hover {
+            background-color: #d1dd1f;
+        }
+    </style>
+    <script>
+        // Безопасный способ получения данных из Jinja2
+        document.addEventListener('DOMContentLoaded', function() {
+            const debugElement = document.getElementById('debug-data');
+            const isAdmin = debugElement.getAttribute('data-is-admin') === 'true';
+            const username = debugElement.getAttribute('data-username');
+            console.log('is_admin:', isAdmin);
+            console.log('username:', username);
+        });
+    </script>
+</head>
+<body class="bg-primary">
+    <nav>
+        <div class="nav__logo"><a href="{{ url_for('courses') }}">Образовательные курсы</a></div>
+        <ul class="nav__links">
+            <li class="link"><a href="{{ url_for('oibas_courses') }}">ОИБАС</a></li>
+            <li class="link"><a href="#">ИСИП</a></li>
+            <li class="link"><a href="#">ТЕСТЫ</a></li>
+            <li class="link"><a href="#">ОЦЕНКИ</a></li>
+            <li class="link"><a href="#">FAQ</a></li>
+            <li class="link"><a href="{{ url_for('logout') }}" class="nav__btn">ВЫХОД</a></li>
+        </ul>
+    </nav>
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-primary mb-4">{{ course }}</h1>
+            <p class="text-lg text-primary">Список тем</p>
+            {% if is_admin %}
+                <a href="{{ url_for('topic_constructor') }}" class="create-topic-btn mt-4 inline-block">Создать тему</a>
+            {% else %}
+                <p class="text-primary mt-4">Только администраторы могут создавать темы.</p>
+            {% endif %}
+        </header>
+        <div class="grid grid-cols-1 gap-4">
+            {% for topic in topics %}
+                <div class="topic-card">
+                    <h3>{{ topic.title }}</h3>
+                    <p>{{ topic.description }}</p>
+                    <a href="{{ url_for('topic_detail', topic_id=topic.id) }}">Подробнее</a>
+                    {% if is_admin %}
+                        <form action="{{ url_for('delete_topic_route', topic_id=topic.id) }}" method="post" style="display:inline; margin-left: 1rem;">
+                            <button type="submit" class="bg-red-500 text-white px-2 py-1 rounded" onclick="return confirm('Вы уверены, что хотите удалить эту тему?');">Удалить</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            {% if not topics %}
+                <p class="text-center text-primary">Нет тем для этого курса.</p>
+            {% endif %}
+        </div>
+        <!-- Скрытый элемент для передачи данных в JavaScript -->
+        <div id="debug-data" data-is-admin="{{ is_admin }}" data-username="{{ username }}" style="display: none;"></div>
+    </div>
+</body>
+</html>

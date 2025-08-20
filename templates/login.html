@@ -1,1 +1,172 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Responsive Login Form HTML CSS | CodingNepal</title>
+  <!-- Font Awesome CDN link for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #e3ef26;
+      --primary-color-dark: #e2fbce;
+      --primary-color-for-button: #076653;
+      --secondary-color: #06231d;
+      --text-color: #fffdee;
+      --white: #ffffff;
+      --max-width: 1200px;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Montserrat", sans-serif;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      padding: 15px;
+      background: var(--secondary-color);
+      overflow: hidden;
+    }
+    .wrapper {
+      max-width: 500px;
+      width: 100%;
+      background: var(--primary-color-dark);
+      border-radius: 15px;
+      box-shadow: 0px 4px 10px 1px rgba(0, 0, 0, 0.1);
+    }
+    .wrapper .title {
+      height: 120px;
+      background: var(--primary-color-for-button);
+      border-radius: 5px 5px 0 0;
+      color: var(--text-color);
+      font-size: 30px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wrapper form {
+      padding: 25px 35px;
+    }
+    .wrapper form .row {
+      height: 60px;
+      margin-top: 15px;
+      position: relative;
+    }
+    .wrapper form .row input {
+      height: 100%;
+      width: 100%;
+      outline: none;
+      padding-left: 70px;
+      border-radius: 5px;
+      border: 1px solid lightgrey;
+      font-size: 18px;
+      transition: all 0.3s ease;
+    }
+    form .row input:focus {
+      border-color: #16a085;
+    }
+    form .row input::placeholder {
+      color: #999;
+    }
+    .wrapper form .row i {
+      position: absolute;
+      width: 55px;
+      height: 100%;
+      color: #fff;
+      font-size: 22px;
+      background: var(--primary-color-for-button);
+      border: 1px solid #16a085;
+      border-radius: 5px 0 0 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wrapper form .pass {
+      margin-top: 12px;
+    }
+    .wrapper form .pass a {
+      color: var(--primary-color-for-button);
+      font-size: 17px;
+      text-decoration: none;
+    }
+    .wrapper form .pass a:hover {
+      text-decoration: underline;
+    }
+    .wrapper form .button input {
+      margin-top: 20px;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 500;
+      padding-left: 0px;
+      background: var(--primary-color-for-button);
+      border: 1px solid #16a085;
+      cursor: pointer;
+    }
+    form .button input:hover {
+      background: #12876f;
+    }
+    .wrapper form .signup-link {
+      text-align: center;
+      margin-top: 45px;
+      font-size: 17px;
+    }
+    .wrapper form .signup-link a {
+      color: var(--primary-color-for-button);
+      text-decoration: none;
+    }
+    form .signup-link a:hover {
+      text-decoration: underline;
+    }
+    /* Стили для flash-сообщений */
+    .flash-message {
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      text-align: center;
+    }
+    .flash-message.success {
+      background-color: #d4edda;
+      color: green;
+    }
+    .flash-message.error {
+      background-color: #f8d7da;
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="title"><span>Вход в аккаунт</span></div>
+    <form action="{{ url_for('login') }}" method="post">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash-message {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      <div class="row">
+        <i class="fas fa-user"></i>
+        <input type="text" name="login" placeholder="Логин" required />
+      </div>
+      <div class="row">
+        <i class="fas fa-lock"></i>
+        <input type="password" name="password" placeholder="Пароль" required />
+      </div>
+      <div class="pass"><a href="#">Забыли пароль?</a></div>
+      <div class="row button">
+        <input type="submit" value="Войти" />
+      </div>
+      <div class="signup-link">Не получили логин? <a href="#">Оставьте заявку</a></div>
+    </form>
+  </div>
+</body>
+</html>
